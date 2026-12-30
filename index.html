@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strainwise — Microbial Strain &amp; Fermentation Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="brand-mark"></span>Strainwise</div>
+    <nav>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#console">Console</a>
+      <a href="#data">Dataset</a>
+      <a href="#image">Image</a>
+      <a href="#evaluation">Evaluation</a>
+    </nav>
+    <span class="pill" id="backendPill">Checking model…</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero" style="border-bottom:none;">
+    <div>
+      <h1>Pick the right strain, tune the tank, before you touch a bioreactor.</h1>
+      <p class="lede">Strainwise learns from past fermentation runs — strain traits, temperature, pH, nutrient load — to recommend the combination most likely to raise product yield, and to predict the outcome before it's tested at bench scale.</p>
+      <div class="ctas">
+        <a href="#console" class="btn btn-primary">Open the console</a>
+        <a href="#pipeline" class="btn btn-ghost">See how it works</a>
+      </div>
+    </div>
+    <div class="dial-card">
+      <div class="label"><span>LIVE PREDICTION</span><span id="heroStrainLabel" class="mono">B. subtilis</span></div>
+      <div class="dial-figure">
+        <svg width="86" height="86" viewBox="0 0 86 86">
+          <circle cx="43" cy="43" r="36" fill="none" stroke="var(--line)" stroke-width="7"/>
+          <circle id="heroRing" cx="43" cy="43" r="36" fill="none" stroke="var(--moss)" stroke-width="7"
+                  stroke-dasharray="226" stroke-dashoffset="60" stroke-linecap="round"
+                  transform="rotate(-90 43 43)"/>
+        </svg>
+        <div class="dial-readout">
+          <div><span id="heroYield" class="num">0.0</span><span class="unit">g/L</span></div>
+          <div class="sub" id="heroPct">— % of strain ceiling</div>
+        </div>
+      </div>
+      <div class="dial-strip">
+        <div class="dial-strip-row"><span>Temperature</span><b id="heroT">37.0 °C</b></div>
+        <div class="dial-strip-row"><span>pH</span><b id="heroPH">7.0</b></div>
+        <div class="dial-strip-row"><span>Nutrient load</span><b id="heroN">60 %</b></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="pipeline">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Process</div>
+      <h2>Six stages, from raw fermentation logs to a recommendation.</h2>
+      <p>Each stage feeds the next. The console below stands in for stages 4 and 5 — model training and optimization — running on a small illustrative model instead of a full production dataset.</p>
+    </div>
+    <div class="pipeline">
+      <div class="stage"><div class="n">1</div><h3>Data collection</h3><p>Gather strain and fermentation records — batch conditions, run duration, measured titres.</p></div>
+      <div class="stage"><div class="n">2</div><h3>Preprocessing</h3><p>Clean sensor noise, reconcile units, and align batches to a common schema.</p></div>
+      <div class="stage"><div class="n">3</div><h3>Feature extraction</h3><p>Surface the variables that actually move yield: strain traits, temperature, pH, nutrients.</p></div>
+      <div class="stage"><div class="n">4</div><h3>Model training</h3><p>Fit models that map strain and conditions to expected yield and fermentation behavior.</p></div>
+      <div class="stage"><div class="n">5</div><h3>Optimization</h3><p>Search the parameter space for the strain and conditions with the highest predicted yield.</p></div>
+      <div class="stage"><div class="n">6</div><h3>Evaluation</h3><p>Compare predictions against held-out runs and refine the model.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="console">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Console</div>
+      <h2>Choose a strain, adjust the tank, watch the prediction move.</h2>
+      <p>Yield comes from the model trained on your dataset. If the backend isn't running, an illustrative demo curve is used instead.</p>
+    </div>
+
+    <div class="console">
+      <div>
+        <div class="field">
+          <label for="strainSelect">Microbial strain</label>
+          <select id="strainSelect"></select>
+        </div>
+        <div class="field">
+          <label for="tempRange">Temperature <span class="value" id="tempVal">37.0 °C</span></label>
+          <input type="range" id="tempRange" min="20" max="45" step="0.5" value="37">
+        </div>
+        <div class="field">
+          <label for="phRange">pH <span class="value" id="phVal">7.0</span></label>
+          <input type="range" id="phRange" min="3" max="9" step="0.1" value="7">
+        </div>
+        <div class="field">
+          <label for="nutRange">Nutrient concentration <span class="value" id="nutVal">60 %</span></label>
+          <input type="range" id="nutRange" min="0" max="100" step="1" value="60">
+        </div>
+        <button class="btn btn-primary" id="optimizeBtn" style="width:100%; justify-content:center;">Find optimal conditions</button>
+      </div>
+
+      <div class="readout-card">
+        <div class="readout-top">
+          <div><span class="num" id="predYield">0.0</span> <span class="unit">g/L predicted yield</span></div>
+        </div>
+        <div class="cap" id="predCap">at current settings</div>
+        <div class="chart-wrap">
+          <svg class="chart" id="tempChart" viewBox="0 0 400 140" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="caption" style="margin-top:8px;">Yield vs. temperature, with pH and nutrient load held at their current values. The dashed line marks this strain's temperature optimum.</div>
+
+        <div class="rec-box" id="recBox" style="display:none;">
+          <div class="rec-title">Recommended conditions for <span id="recStrainName" class="mono"></span></div>
+          <div class="rec-grid">
+            <div class="rec-item"><div class="k">Temperature</div><div class="v" id="recT">—</div></div>
+            <div class="rec-item"><div class="k">pH</div><div class="v" id="recPH">—</div></div>
+            <div class="rec-item"><div class="k">Nutrient</div><div class="v" id="recN">—</div></div>
+            <div class="rec-item"><div class="k">Predicted yield</div><div class="v" id="recY">—</div></div>
+          </div>
+          <button class="btn btn-ghost" id="applyBtn">Apply to sliders</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Dataset</div>
+      <h2>Add fermentation data whenever you have it.</h2>
+      <p>Upload a CSV of past batches and the model retrains on the spot. Add to what's already loaded, or replace it entirely.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <label class="drop" id="dsDrop" for="dsFile">
+          <input type="file" id="dsFile" accept=".csv,text/csv" hidden>
+          <span class="drop-title" id="dsName">Drop a CSV here, or click to choose</span>
+          <span class="drop-sub">Columns: strain, temperature, ph, nutrient, yield</span>
+        </label>
+        <div class="seg">
+          <label><input type="radio" name="dsMode" value="append" checked><span>Add to current data</span></label>
+          <label><input type="radio" name="dsMode" value="replace"><span>Replace current data</span></label>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="dsUpload" disabled>Upload and retrain</button>
+          <a class="btn btn-ghost" id="dsTemplate" href="#">Download template</a>
+        </div>
+        <div class="msg" id="dsMsg"></div>
+      </div>
+      <div class="panel">
+        <h3>Current dataset</h3>
+        <dl class="kv">
+          <dt>Batches</dt><dd id="dsRows">—</dd>
+          <dt>Strains</dt><dd id="dsStrains">—</dd>
+          <dt>Source</dt><dd id="dsSource">—</dd>
+          <dt>Last trained</dt><dd id="dsTrained">—</dd>
+        </dl>
+        <button class="btn btn-ghost" id="dsReset" disabled>Reset to sample data</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="image">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Image input</div>
+      <h2>Upload a culture photo, get a strain and its best conditions.</h2>
+      <p>The photo is measured, matched to a strain by the image model, and the strain's optimal temperature, pH and nutrient load come back from the yield model.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <label class="drop" id="imgDrop" for="imgFile">
+          <input type="file" id="imgFile" accept="image/*" hidden>
+          <img id="imgPreview" alt="Selected culture photo" hidden>
+          <span class="drop-title" id="imgName">Drop a photo here, or click to choose</span>
+          <span class="drop-sub">Plate, colony or broth photo (JPG, PNG, WebP)</span>
+        </label>
+        <button class="btn btn-primary" id="imgAnalyze" disabled>Analyze photo</button>
+        <div class="msg" id="imgMsg"></div>
+        <div id="imgResult"></div>
+      </div>
+      <div class="panel">
+        <h3>Image model</h3>
+        <p class="small" id="imgModelState">—</p>
+        <label class="drop drop-sm" id="zipDrop" for="imgZip">
+          <input type="file" id="imgZip" accept=".zip,application/zip" hidden>
+          <span class="drop-title" id="zipName">Choose a .zip of labeled photos</span>
+          <span class="drop-sub">One folder per strain, e.g. B. subtilis/photo1.jpg</span>
+        </label>
+        <button class="btn btn-ghost" id="zipTrain" disabled>Train image model</button>
+        <div class="msg" id="zipMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="evaluation">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Result evaluation</div>
+      <h2>How the model is checked before it's trusted.</h2>
+      <p>Scores come from a held-out 20% of the loaded dataset and update every time the model is retrained.</p>
+    </div>
+    <div class="eval-grid">
+      <div class="eval-cell"><div class="v" id="evR2">—</div><div class="k">R² on held-out batches</div></div>
+      <div class="eval-cell"><div class="v" id="evMae">—</div><div class="k">Mean absolute error</div></div>
+      <div class="eval-cell"><div class="v" id="evRows">—</div><div class="k">Batches in dataset</div></div>
+      <div class="eval-cell"><div class="v" id="evStrains">—</div><div class="k">Strains covered</div></div>
+    </div>
+    <p class="caption" id="evNote">Start the backend to see real metrics.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="font-size:14px;"><span class="brand-mark" style="width:18px;height:18px;"></span>Strainwise</div>
+    <p>A prototype interface for microbial strain selection and fermentation optimization.</p>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
